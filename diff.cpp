@@ -1,0 +1,15 @@
+#include "diff.h"
+
+int main(int argc, char* argv[]) 
+{
+    //Node* expr = _DIFF(_ADD(_SQRT(_VAR(1)), _DEG(_VAR(1), _NUM(3))));
+    
+    //("DIV"("ADD"("2")("x"))("SUB"("5")("y")))
+    //("DIFF"(("SQRT"("x"))"ADD"(("x")"DEG"("3"))))
+
+    Node* expr = readInOrder(argv[1]);
+    Dump(expr);
+    nodeTextReturn(expr, argv[2]);
+    nodeDestruct(expr);
+
+}
