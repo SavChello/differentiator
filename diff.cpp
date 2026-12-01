@@ -1,5 +1,6 @@
 #include "diff.h"
 
+// XXX, FIXME: reading from argv without argc checking!!!!!
 int main(int argc, char* argv[]) 
 {
     //Node* expr = _DIFF(_ADD(_SQRT(_VAR(1)), _DEG(_VAR(1), _NUM(3))));
