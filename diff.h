@@ -9,6 +9,7 @@
 
 typedef double elem_t;
 
+// FIXME: enum mangling
 enum Types
 {
     OP,
@@ -16,6 +17,7 @@ enum Types
     VAR
 };
 
+// FIXME: enum mangling
 enum Operations 
 {
     ADD,      // сложение
@@ -27,6 +29,7 @@ enum Operations
     DIFF      // дифферинцирование
 };
 
+// TODO: naming: Val or val_t, not val
 union val 
 {
     Operations op;
@@ -44,6 +47,7 @@ struct Node
     Node* parent;
 };
 
+// Do not declare defines in header
 #define MAX_SIZE 256
 #define NODE_PRINT(node, data_type, percent, data, graph)                                                   \
     fprintf(                                                                                                \
@@ -94,10 +98,13 @@ Node*                readInOrder    (const char* file_name);
 Node*                nodeCopy       (const Node* node);
 void                 nodeDestruct   (Node* node);
 
-
+// FIXME: function definitions in the header??? Move to .cpp
+//
 Node* nodeAlloc(Types type, Node* left, Node* right)  
 {
+	// FIXME: assert
     Node *node  = (Node*) calloc(1, sizeof(Node));
+	// TODO: maybe assert instead of if(...) {...}
     if (!node) return NULL;
 
     node->type = type;
@@ -109,6 +116,7 @@ Node* nodeAlloc(Types type, Node* left, Node* right)
 
 Node* nodeNewOper(Operations data, Node* left, Node* right) 
 {
+	// FIXME: assert
     Node* node = nodeAlloc(OP, left, right);
     if (!node) return NULL;
     
@@ -163,6 +171,7 @@ const char* dumpVars(int var_name)
 
 void nodeDumpInit(Node* node, FILE* graph) 
 {   
+	// FIXME: assert
     switch (node->type) 
     {
         case OP:    NODE_PRINT(node, "OP",    "%s",  dumpOperations(node->data.op), graph); break;
@@ -176,6 +185,7 @@ void nodeDumpInit(Node* node, FILE* graph)
 
 void nodeDumpLink(Node* node, FILE* graph) 
 {
+	// FIXME: assert
     if (node->left) 
     {
         fprintf(graph, "node%p -> node%p[color=\"#052C05\"];\n", (void*)node, (void*)node->left);
@@ -192,6 +202,7 @@ void nodeDumpLink(Node* node, FILE* graph)
 
 void Dump(Node* node) 
 {
+	// FIXME: assert
     FILE* graph = fopen("graph.dot", "w");
     fprintf(graph, "digraph G {\n");
 
@@ -205,6 +216,7 @@ void Dump(Node* node)
 
 void nodeTextReturn(Node* node, const char* filename) 
 {
+	// FIXME: assert
     FILE* file = fopen(filename, "w"); 
     if (file != NULL) fclose(file);
 
@@ -215,6 +227,7 @@ void nodeTextReturn(Node* node, const char* filename)
 
 void nodePrint(Node* node, FILE* file) 
 {
+	// FIXME: assert
     fprintf(file, "(");
 
     if (node->left)  nodePrint(node->left,  file);
@@ -231,6 +244,7 @@ void nodePrint(Node* node, FILE* file)
 
 int checkBuffer(const char* buffer, Node** node) 
 {
+	// FIXME: assert
     if (isdigit(buffer[0])) {
         (*node)->type = CONST;
         (*node)->data.elem = atof(buffer);
@@ -256,6 +270,7 @@ int checkBuffer(const char* buffer, Node** node)
     return 1;
 }
 
+// TODO: naming: str instead of ptr
 Node* createNode(const char** ptr) 
 {
     assert(ptr);
@@ -298,6 +313,7 @@ Node* createNode(const char** ptr)
 }
 
 Node* readInOrder(const char* file_name) {
+	// FIXME: assert
     char* buffer = nullptr; 
     FILE* file = fopen(file_name, "r");
 
@@ -325,6 +341,7 @@ Node* readInOrder(const char* file_name) {
 
 Node* nodeCopy(const Node* node)
 {
+	// FIXME: assert
     if (!node) return NULL;
 
     switch (node->type) 
@@ -338,6 +355,7 @@ Node* nodeCopy(const Node* node)
 
 Node* diff(const Node* node) 
 {
+	// FIXME: assert
     switch (node->type) 
     {
         case CONST: return _NUM(0);
