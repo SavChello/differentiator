@@ -92,6 +92,10 @@ Node*                nodeAlloc          (Types type, Node* left, Node* right);
 Node*                nodeNewOper        (Operations data, Node* left, Node* right); 
 Node*                nodeNewElem        (elem_t data);
 Node*                nodeNewVars        (int data);
+Node*                diff               (const Node* node);
+bool                 nodeConvConsts     (Node** node);
+bool                 nodeConvNeutral    (Node** node);
+int                  nodeConv           (Node** node);
 const char*          dumpOperations     (Operations data);
 const char*          dumpVars           (int var_name);
 void                 nodeDumpInit       (Node* node, FILE* graph);
@@ -111,6 +115,7 @@ Node*                createNodeAlpha    (const char** ptr);
 Node*                createNode         (const char** ptr);
 Node*                readInOrder        (const char* file_name);
 Node*                nodeCopy           (const Node* node);
+Node*                nodeCount          (Node* node);
 void                 nodeAssert         (const Node* node);
 void                 nodeDestruct       (Node* node);
 

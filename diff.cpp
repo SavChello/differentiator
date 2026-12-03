@@ -11,8 +11,10 @@ int main(int argc, char* argv[])
         return 0;
     }
     Node* expr = readInOrder(argv[1]);
+    expr = nodeCount(expr);
+    nodeConv(&expr);
     Dump(expr);
-    nodeTextReturn(expr, argv[1]);
+    nodeTextReturn(expr, argv[2]);
     nodeDestruct(expr);
 
 }

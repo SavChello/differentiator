@@ -1,17 +1,6 @@
 #include "diff.h"
 
-Node* nodeCopy(const Node* node)
-{
-	nodeAssert(node);
-    if (!node) return NULL;
 
-    switch (node->type) 
-    {
-        case TYPE_OP:    return nodeNewOper(node->data.op, nodeCopy(node->left), nodeCopy(node->right)); 
-        case TYPE_CONST: return nodeNewElem(node->data.elem); 
-        case TYPE_VAR:   return nodeNewVars(node->data.var_count); 
-    }
-}
 
 
 Node* diff(const Node* node) 
@@ -34,4 +23,108 @@ Node* diff(const Node* node)
                 case OP_DIFF: return _DIFF(_CL);
             }
     }
+}
+
+bool nodeConvConsts(Node** node)
+{
+    if (!*node) return false;
+    if ((*node)->left)  nodeConvConsts(&(*node)->left);
+    if ((*node)->right) nodeConvConsts(&(*node)->right);
+
+    double res = 0;
+
+    if ((*node)->left && (*node)->right && 
+        (*node)->left->type == TYPE_CONST && (*node)->right->type == TYPE_CONST)
+    {
+        switch ((*node)->data.op) 
+        {
+            case OP_ADD: res = (*node)->left->data.elem + (*node)->right->data.elem;     break;
+            case OP_SUB: res = (*node)->left->data.elem - (*node)->right->data.elem;     break;
+            case OP_DIV: res = (*node)->left->data.elem / (*node)->right->data.elem;     break;
+            case OP_MUL: res = (*node)->left->data.elem * (*node)->right->data.elem;     break;
+            case OP_DEG: res = pow((*node)->left->data.elem, (*node)->right->data.elem); break;
+        }
+        Node* new_node = _NUM(res);
+        new_node->parent = (*node)->parent;
+        nodeDestruct(*node);
+        *node = new_node;
+        return true;
+    }
+    return false;
+}
+
+bool nodeConvNeutral(Node** node)
+{
+    if (!*node) return false;
+    if ((*node)->left)  nodeConvConsts(&(*node)->left);
+    if ((*node)->right) nodeConvConsts(&(*node)->right);
+
+    if ((*node)->type == TYPE_OP && (*node)->left && (*node)->right) 
+    {
+        if (
+            (((*node)->left->data.var_count == 0) || ((*node)->left->data.var_count == 0))
+            &&
+            (
+            (((*node)->data.op == OP_MUL) && 
+            ((*node)->left->data.elem == 1 || (*node)->right->data.elem == 1))
+            ||
+            ( (*node)->data.op == OP_ADD && 
+            ( (((*node)->left->type == TYPE_CONST)  && (*node)->left->data.elem  == 0) || 
+              (((*node)->right->type == TYPE_CONST) && (*node)->right->data.elem == 0) ) )
+            ||
+            ((*node)->data.op == OP_SUB && (*node)->right->data.elem == 0)
+            ||
+            ((*node)->data.op == OP_DEG && (*node)->left->type == TYPE_VAR
+                                        && (*node)->right->data.elem == 1)
+            )
+        ){
+            Node* child = (*node)->left;
+            (*node)->left = NULL;
+            child->parent = (*node)->parent;
+            nodeDestruct(*node);
+            *node = child;
+            return true;    
+        } 
+
+        if ((*node)->data.op == OP_MUL && 
+            ((*node)->left->data.elem == 0 || (*node)->right->data.elem == 0))
+        {
+            Node* new_node = _NUM(0);
+            new_node->parent = (*node)->parent;
+            nodeDestruct(*node);
+            *node = new_node;
+            return true;    
+        }
+        if ((*node)->data.op == OP_DEG && (*node)->type == TYPE_VAR
+                                    && (*node)->right->data.elem == 0)
+        {
+            Node* new_node = _NUM(1);
+            new_node->parent = (*node)->parent;
+            nodeDestruct(*node);
+            *node = new_node;
+            return true;    
+        }
+    }
+    return false;
+}
+
+int nodeConv(Node** node)
+{   
+    while (nodeConvConsts(node) || nodeConvNeutral(node)) {};
+    return 0;
+}
+
+
+Node* nodeCount(Node* node)
+{
+    if (!node) return NULL;
+    if (node->left)  node->left  = nodeCount(node->left);
+    if (node->right) node->right = nodeCount(node->right);
+
+    nodeConv(&node);
+    if (node->type == TYPE_OP && node->data.op == OP_DIFF)
+    {
+        return diff(node->left); 
+    }
+    return node;
 }

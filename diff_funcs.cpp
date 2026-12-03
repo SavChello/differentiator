@@ -42,6 +42,19 @@ Node* nodeNewVars(int data)
     return node;
 }
 
+Node* nodeCopy(const Node* node)
+{
+	//nodeAssert(node);
+    if (!node) return NULL;
+
+    switch (node->type) 
+    {
+        case TYPE_OP:    return nodeNewOper(node->data.op, nodeCopy(node->left), nodeCopy(node->right)); 
+        case TYPE_CONST: return nodeNewElem(node->data.elem); 
+        case TYPE_VAR:   return nodeNewVars(node->data.var_count); 
+    }
+}
+
 const char* dumpOperations(Operations data)
 {   
     switch (data) 
